@@ -13,8 +13,6 @@ const person = {
   cv: "/Curriculo_Lucas_Olivato.pdf",
 };
 
-const newsletter = { display: false, title: "Newsletter", description: "" };
-
 const social = [
   { name: "GitHub", icon: "github", link: "https://github.com/LucasOlivato" },
   { name: "LinkedIn", icon: "linkedin", link: "https://www.linkedin.com/in/lucas-olivato/" },
@@ -35,10 +33,10 @@ const home = {
     "Automação de testes, qualidade de software e desenvolvimento web. Trabalho perto do código para encontrar riscos cedo, validar fluxos críticos e ajudar times a entregar com confiança.",
   // Resultados reais, conferidos nos repositórios e relatórios de cada projeto.
   report: [
-    { context: "analytics com IA · vitest", result: "1.643 passed", detail: "0 failed", tone: "pass" },
-    { context: "agente de IA · pytest", result: "229/229 passed", detail: "cobertura 90%", tone: "pass" },
-    { context: "agente de IA · e2e na AWS", result: "38/38 asserções", detail: "", tone: "pass" },
-    { context: "SAP · robot framework", result: "600+ pedidos", detail: "em 10 h", tone: "info" },
+    { context: "analytics com IA · vitest", result: "1.643 passed", detail: "0 failed", tone: "pass", href: "/work/assistente-ia-analytics" },
+    { context: "agente de IA · pytest", result: "229/229 passed", detail: "cobertura 90%", tone: "pass", href: "/work/agente-ia-educacao" },
+    { context: "agente de IA · e2e na AWS", result: "38/38 asserções", detail: "", tone: "pass", href: "/work/agente-ia-educacao" },
+    { context: "SAP · robot framework", result: "600+ pedidos", detail: "em 10 h", tone: "info", href: "/work/sap-automation" },
   ],
   stats: [
     { value: "3 anos", label: "em qualidade de software" },
@@ -207,12 +205,6 @@ const about = {
   },
 };
 
-const blog = {
-  label: "Contato",
-  title: "Entre em contato",
-  description: `Converse com ${person.name} sobre qualidade de software, automação de testes e desenvolvimento.`,
-};
-
 const work = {
   label: "Projetos",
   title: "Projetos e estudos de caso",
@@ -317,26 +309,4 @@ const work = {
   ],
 };
 
-const gallery = {
-  label: "Galeria",
-  title: "Galeria",
-  description: `Imagens de ${person.name}`,
-  images: [
-    { src: "/images/gallery/img-01.jpg", alt: "Imagem de galeria", orientation: "portrait" },
-    { src: "/images/gallery/img-02.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-03.jpg", alt: "Imagem de galeria", orientation: "portrait" },
-    { src: "/images/gallery/img-04.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-05.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-06.jpg", alt: "Imagem de galeria", orientation: "portrait" },
-    { src: "/images/gallery/img-07.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-08.jpg", alt: "Imagem de galeria", orientation: "portrait" },
-    { src: "/images/gallery/img-09.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-10.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-11.jpg", alt: "Imagem de galeria", orientation: "portrait" },
-    { src: "/images/gallery/img-12.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-13.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-    { src: "/images/gallery/img-14.jpg", alt: "Imagem de galeria", orientation: "landscape" },
-  ],
-};
-
-export { person, social, newsletter, home, about, blog, work, gallery };
+export { person, social, home, about, work };

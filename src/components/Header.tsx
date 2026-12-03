@@ -8,7 +8,7 @@ import styles from "@/components/Header.module.scss";
 import { Download } from "@/components/home/Icons";
 
 import { routes } from "@/app/resources";
-import { person, about, blog, work, gallery } from "@/app/resources/content";
+import { person, about, work } from "@/app/resources/content";
 
 export const Header = () => {
   const pathname = usePathname() ?? "";
@@ -73,24 +73,6 @@ export const Header = () => {
                   label="Contato"
                   selected={pathname === "/contact"}
                   aria-label="Contato"
-                />
-              )}
-              {routes["/blog"] && (
-                <ToggleButton
-                  prefixIcon="book"
-                  href="/blog"
-                  label={blog.label}
-                  selected={pathname.startsWith("/blog")}
-                  aria-label={blog.label}
-                />
-              )}
-              {routes["/gallery"] && (
-                <ToggleButton
-                  prefixIcon="gallery"
-                  href="/gallery"
-                  label={gallery.label}
-                  selected={pathname.startsWith("/gallery")}
-                  aria-label={gallery.label}
                 />
               )}
             </Flex>

@@ -1,12 +1,8 @@
 import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
+import Link from "next/link";
 import React, { ReactNode } from "react";
 
-import { SmartImage, SmartLink, Text } from "@/once-ui/components";
-import { CodeBlock } from "@/once-ui/modules";
 import { HeadingLink } from "@/components";
-
-import { TextProps } from "@/once-ui/interfaces";
-import { SmartImageProps } from "@/once-ui/components/SmartImage";
 
 type TableProps = {
   data: {
@@ -26,12 +22,14 @@ function Table({ data }: TableProps) {
   ));
 
   return (
-    <table>
-      <thead>
-        <tr>{headers}</tr>
-      </thead>
-      <tbody>{rows}</tbody>
-    </table>
+    <div style={{ width: "100%", overflowX: "auto" }}>
+      <table>
+        <thead>
+          <tr>{headers}</tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
   );
 }
 
@@ -43,9 +41,9 @@ type CustomLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
 function CustomLink({ href, children, ...props }: CustomLinkProps) {
   if (href.startsWith("/")) {
     return (
-      <SmartLink href={href} {...props}>
+      <Link href={href} {...props}>
         {children}
-      </SmartLink>
+      </Link>
     );
   }
 
@@ -64,46 +62,48 @@ function CustomLink({ href, children, ...props }: CustomLinkProps) {
   );
 }
 
-function createImage({ alt, src, ...props }: SmartImageProps & { src: string }) {
+type ImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
+  src?: string;
+};
+
+function createImage({ alt, src, ...props }: ImageProps) {
   if (!src) {
-    console.error("SmartImage requires a valid 'src' property.");
     return null;
   }
 
-  return (
-    <SmartImage
-      className="my-20"
-      enlarge
-      radius="m"
-      aspectRatio="16 / 9"
-      alt={alt}
-      src={src}
-      {...props}
-    />
-  );
+  return <img alt={alt || ""} src={src} loading="lazy" {...props} />;
+}
+
+function extractText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(extractText).join("");
+  }
+  if (React.isValidElement<{ children?: ReactNode }>(node)) {
+    return extractText(node.props.children);
+  }
+  return "";
 }
 
 function slugify(str: string): string {
   return str
-    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .trim() // Remove whitespace from both ends of a string
-    .replace(/\s+/g, "-") // Replace spaces with -
-    .replace(/&/g, "-and-") // Replace & with 'and'
-    .replace(/[^\w\-]+/g, "") // Remove all non-word characters except for -
-    .replace(/\-\-+/g, "-"); // Replace multiple - with single -
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/&/g, "-and-")
+    .replace(/[^\w\-]+/g, "")
+    .replace(/\-\-+/g, "-");
 }
 
 function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
-  const CustomHeading = ({ children, ...props }: TextProps) => {
-    const slug = slugify(children as string);
+  const CustomHeading = ({ children }: { children?: ReactNode }) => {
+    const slug = slugify(extractText(children));
     return (
-      <HeadingLink
-        style={{ marginTop: "var(--static-space-24)", marginBottom: "var(--static-space-12)" }}
-        level={level}
-        id={slug}
-        {...props}
-      >
+      <HeadingLink style={{ marginTop: "20px", marginBottom: "0" }} level={level} id={slug}>
         {children}
       </HeadingLink>
     );
@@ -114,18 +114,8 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
   return CustomHeading;
 }
 
-function createParagraph({ children }: TextProps) {
-  return (
-    <Text
-      style={{ lineHeight: "175%" }}
-      variant="body-default-m"
-      onBackground="neutral-medium"
-      marginTop="8"
-      marginBottom="12"
-    >
-      {children}
-    </Text>
-  );
+function createParagraph({ children }: { children?: ReactNode }) {
+  return <p>{children}</p>;
 }
 
 const components = {
@@ -139,11 +129,10 @@ const components = {
   img: createImage as any,
   a: CustomLink as any,
   Table,
-  CodeBlock,
 };
 
 type CustomMDXProps = MDXRemoteProps & {
-  components?: MDXRemoteProps['components'];
+  components?: MDXRemoteProps["components"];
 };
 
 export function CustomMDX(props: CustomMDXProps) {

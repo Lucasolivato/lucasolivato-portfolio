@@ -36,6 +36,40 @@ test.describe("Home", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("VORCQ");
   });
 
+  test("links do QualityReport levam aos estudos de caso correspondentes", async ({ page, request }) => {
+    const report = page.locator('section[aria-label="Resultados reais de testes"]');
+    const links = report.getByRole("link");
+    await expect(links).toHaveCount(4);
+
+    const expectedTargets = [
+      "/work/assistente-ia-analytics",
+      "/work/agente-ia-educacao",
+      "/work/agente-ia-educacao",
+      "/work/sap-automation",
+    ];
+
+    for (let i = 0; i < expectedTargets.length; i++) {
+      const link = links.nth(i);
+      const href = await link.getAttribute("href");
+      expect(href).toBe(expectedTargets[i]);
+
+      const box = await link.boundingBox();
+      expect(box?.height, `QualityReport link ${i}`).toBeGreaterThanOrEqual(44);
+
+      const response = await request.get(href!);
+      expect(response.status(), href!).toBe(200);
+    }
+
+    for (let i = 0; i < expectedTargets.length; i++) {
+      await links.nth(i).click();
+      await expect(page).toHaveURL(new RegExp(`${expectedTargets[i]}$`));
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (i < expectedTargets.length - 1) {
+        await page.goto("/");
+      }
+    }
+  });
+
   // Regressão: a Home antiga exibia um painel com números fixos como se fossem "tempo real".
   test("não simula dados ao vivo", async ({ page }) => {
     const body = page.locator("body");

@@ -1,11 +1,14 @@
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CustomMDX } from "@/components/mdx";
-import { getPosts } from "@/app/utils/utils";
-import { AvatarGroup, Button, Column, Flex, Heading, SmartImage, Text } from "@/once-ui/components";
+
 import { baseURL } from "@/app/resources";
 import { person } from "@/app/resources/content";
 import { formatDate } from "@/app/utils/formatDate";
+import { getPosts } from "@/app/utils/utils";
+import { CustomMDX } from "@/components/mdx";
 import ScrollToHash from "@/components/ScrollToHash";
+import styles from "@/components/work/CaseStudy.module.scss";
 
 interface WorkParams {
   // No Next.js 15, os parâmetros de rota chegam como Promise.
@@ -26,36 +29,37 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
 
 export async function generateMetadata({ params }: WorkParams) {
   const { slug } = await params;
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === slug);
+  const post = getPosts(["src", "app", "work", "projects"]).find((item) => item.slug === slug);
 
   if (!post) {
     return;
   }
 
-  let {
+  const {
     title,
     publishedAt: publishedTime,
     summary: description,
-    images,
     image,
-    team,
   } = post.metadata;
-  let ogImage = image ? `https://${baseURL}${image}` : `https://${baseURL}/og?title=${title}`;
+  const ogImage = image
+    ? `https://${baseURL}${image}`
+    : `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
 
   return {
     title,
     description,
-    images,
-    team,
     openGraph: {
       title,
       description,
       type: "article",
+      locale: "pt_BR",
+      siteName: person.name,
       publishedTime,
       url: `https://${baseURL}/work/${post.slug}`,
       images: [
         {
           url: ogImage,
+          alt: title,
         },
       ],
     },
@@ -70,19 +74,18 @@ export async function generateMetadata({ params }: WorkParams) {
 
 export default async function Project({ params }: WorkParams) {
   const { slug } = await params;
-  let post = getPosts(["src", "app", "work", "projects"]).find((post) => post.slug === slug);
+  const post = getPosts(["src", "app", "work", "projects"]).find((item) => item.slug === slug);
 
   if (!post) {
     notFound();
   }
 
-  const avatars =
-    post.metadata.team?.map((person) => ({
-      src: person.avatar,
-    })) || [];
+  const authorLine = post.metadata.team?.[0]
+    ? `${post.metadata.team[0].name} · ${post.metadata.team[0].role}`
+    : person.name;
 
   return (
-    <Column as="section" maxWidth="m" horizontal="center" gap="l">
+    <div className={styles.page}>
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -96,7 +99,7 @@ export default async function Project({ params }: WorkParams) {
             description: post.metadata.summary,
             image: post.metadata.image
               ? `https://${baseURL}${post.metadata.image}`
-              : `https://${baseURL}/og?title=${post.metadata.title}`,
+              : `https://${baseURL}/og?title=${encodeURIComponent(post.metadata.title)}`,
             url: `https://${baseURL}/work/${post.slug}`,
             author: {
               "@type": "Person",
@@ -106,40 +109,41 @@ export default async function Project({ params }: WorkParams) {
         }}
       />
 
+      <div className={styles.container}>
+        <Link href="/work" className={styles.backLink}>
+          ← Projetos
+        </Link>
 
-      <Column maxWidth="xs" gap="16">
-        <Button href="/work" variant="tertiary" weight="default" size="s" prefixIcon="chevronLeft">
-          Projetos
-        </Button>
-        <Heading 
-            variant="display-strong-s" 
-            wrap="balance" 
-            style={{ maxWidth: '100%' }}
-        >
-            {post.metadata.title}
-        </Heading>
-      </Column>
-      
-      {post.metadata.images.length > 0 && (
-        <SmartImage
-          priority
-          aspectRatio="16 / 9"
-          radius="m"
-          alt={post.metadata.title}
-          src={post.metadata.images[0]}
-          objectFit="contain"
-        />
-      )}
-      <Flex style={{ margin: "auto" }} as="article" maxWidth="xs" direction="column">
-        <Flex gap="12" marginBottom="24" vertical="center">
-          {post.metadata.team && <AvatarGroup reverse avatars={avatars} size="m" />}
-          <Text variant="body-default-s" onBackground="neutral-weak">
-            {post.metadata.publishedAt && formatDate(post.metadata.publishedAt)}
-          </Text>
-        </Flex>
-        <CustomMDX source={post.content} />
-      </Flex>
+        <header className={styles.header}>
+          <h1 className={styles.title}>{post.metadata.title}</h1>
+          <div className={styles.meta}>
+            {post.metadata.publishedAt && (
+              <time dateTime={post.metadata.publishedAt}>{formatDate(post.metadata.publishedAt)}</time>
+            )}
+            <span>{authorLine}</span>
+          </div>
+          {post.metadata.summary && <p className={styles.summary}>{post.metadata.summary}</p>}
+        </header>
+
+        {post.metadata.images.length > 0 && (
+          <figure className={styles.heroMedia}>
+            <Image
+              priority
+              width={1280}
+              height={720}
+              alt={post.metadata.title}
+              src={post.metadata.images[0]}
+              className={styles.heroImage}
+            />
+          </figure>
+        )}
+
+        <article className={styles.article}>
+          <CustomMDX source={post.content} />
+        </article>
+      </div>
+
       <ScrollToHash />
-    </Column>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
-import { Flex, IconButton, SmartLink, Text } from "@/once-ui/components";
-import { person, social } from "@/app/resources/content";
+import { Flex, IconButton, Text } from "@/once-ui/components";
+import { social } from "@/app/resources/content";
 import styles from "./Footer.module.scss";
 
 export const Footer = () => {
@@ -24,7 +24,7 @@ export const Footer = () => {
         vertical="center"
       >
         <Text variant="body-default-s" onBackground="neutral-strong">
-          <Text onBackground="neutral-weak">© 2026 Lucas Santos Olivato | Todos os direitos reservados</Text>
+          <Text onBackground="neutral-weak">© {currentYear} Lucas Santos Olivato | Todos os direitos reservados</Text>
         </Text>
         <Flex gap="16">
           {social.map(

@@ -8,15 +8,32 @@ import { person } from "@/app/resources/content";
 // marca "L▪" do favicon e o verde de destaque.
 const loadFont = (file: string) => readFile(join(process.cwd(), "public", "fonts", file));
 
+function detectImageMime(buffer: Buffer): string {
+  if (buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+    return "image/png";
+  }
+  if (buffer.length >= 12 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP") {
+    return "image/webp";
+  }
+  if (buffer.length >= 4 && buffer.subarray(0, 4).toString("ascii") === "GIF8") {
+    return "image/gif";
+  }
+  return "image/jpeg";
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const title = url.searchParams.get("title") || person.name;
+  const rawTitle = url.searchParams.get("title")?.trim() || person.name;
+  const title = rawTitle.length > 120 ? `${rawTitle.slice(0, 120).trimEnd()}…` : rawTitle;
 
-  const [semiBold, regular, mono] = await Promise.all([
+  const [semiBold, regular, mono, avatarBuffer] = await Promise.all([
     loadFont("Geist-SemiBold.ttf"),
     loadFont("Geist-Regular.ttf"),
     loadFont("GeistMono-Regular.ttf"),
+    readFile(join(process.cwd(), "public", "images", "avatar.jpg")),
   ]);
+  const avatarMime = detectImageMime(avatarBuffer);
+  const avatarSrc = `data:${avatarMime};base64,${avatarBuffer.toString("base64")}`;
 
   return new ImageResponse(
     <div
@@ -68,7 +85,7 @@ export async function GET(request: Request) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <img
-            src={`https://${baseURL}${person.avatar}`}
+            src={avatarSrc}
             width={72}
             height={72}
             alt=""

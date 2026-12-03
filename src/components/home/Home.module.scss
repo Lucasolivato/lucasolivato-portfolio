@@ -281,20 +281,102 @@ $info: #f5b84b;
 
 .reportList {
   margin: 0;
-  padding: 22px 22px 26px;
+  padding: 12px 10px 14px;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
   font-family: var(--font-family-code);
   font-size: 14px;
   line-height: 1.5;
 }
 
-.reportItem {
+.report .reportItem {
+  margin-bottom: 0;
+  padding-left: 0;
+}
+
+.report .reportLink,
+.report .reportRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: $text;
+  text-decoration: none;
+  transition:
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.report .reportLink {
+  &:hover {
+    background-color: #171c1e;
+    border-color: $line;
+    text-decoration: none;
+
+    .reportArrow {
+      color: $accent;
+      transform: translateX(3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+    background-color: #171c1e;
+    border-color: $accent;
+
+    .reportArrow {
+      color: $accent;
+      transform: translateX(3px);
+    }
+  }
+}
+
+.reportBody {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+}
+
+.reportContext {
+  font-family: var(--font-family-code);
+  font-size: 14px;
+  color: $label;
+}
+
+.reportResult {
+  color: $text;
+}
+
+.reportArrow {
+  flex-shrink: 0;
+  color: $label;
+  font-size: 15px;
+  line-height: 1;
+  transition:
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .report .reportLink,
+  .reportArrow {
+    transition: none;
+  }
+
+  .report .reportLink:hover .reportArrow,
+  .report .reportLink:focus-visible .reportArrow {
+    transform: none;
+  }
 }
 
 .pass {

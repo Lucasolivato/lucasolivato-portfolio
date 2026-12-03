@@ -23,11 +23,34 @@ test("o menu leva às páginas principais", async ({ page }) => {
   await expect(page).toHaveURL(/\/contact$/);
 });
 
-test("página inexistente responde 404 em português", async ({ page }) => {
+test("página inexistente responde 404 em português e oferece retorno ao início", async ({ page }) => {
   const response = await page.goto("/pagina-que-nao-existe");
   expect(response?.status()).toBe(404);
   await expect(page.getByText("Página não encontrada")).toBeVisible();
+
+  const homeLink = page.getByRole("link", { name: "Voltar ao início" });
+  await expect(homeLink).toBeVisible();
+  await expect(homeLink).toHaveAttribute("href", "/");
+  await homeLink.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+for (const route of ["/", "/contact"]) {
+  test(`${route} entrega h1 no HTML inicial (SSR sem bloqueio de RouteGuard)`, async ({ request }) => {
+    const response = await request.get(route);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("<h1");
+  });
+}
+
+for (const removedRoute of ["/api/check-auth", "/api/authenticate", "/blog", "/gallery"]) {
+  test(`rota removida ${removedRoute} responde 404`, async ({ request }) => {
+    const response = await request.get(removedRoute);
+    expect(response.status()).toBe(404);
+  });
+}
 
 // Regressão: páginas de demonstração do template estavam publicadas com o meu nome.
 for (const slug of [

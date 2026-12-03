@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Heading, Flex, IconButton, useToast } from "@/once-ui/components";
+import { IconButton, useToast } from "@/once-ui/components";
 
 import styles from "@/components/HeadingLink.module.scss";
 
@@ -15,55 +15,45 @@ interface HeadingLinkProps {
 export const HeadingLink: React.FC<HeadingLinkProps> = ({ id, level, children, style }) => {
   const { addToast } = useToast();
 
-  const copyURL = (id: string): void => {
-    const url = `${window.location.origin}${window.location.pathname}#${id}`;
+  const copyURL = (headingId: string): void => {
+    const url = `${window.location.origin}${window.location.pathname}#${headingId}`;
     navigator.clipboard.writeText(url).then(
       () => {
         addToast({
           variant: "success",
-          message: "Link copied to clipboard.",
+          message: "Link copiado.",
         });
       },
       () => {
         addToast({
           variant: "danger",
-          message: "Failed to copy link.",
+          message: "Não foi possível copiar o link.",
         });
       },
     );
   };
 
-  const variantMap = {
-    1: "display-strong-xs",
-    2: "heading-strong-xl",
-    3: "heading-strong-l",
-    4: "heading-strong-m",
-    5: "heading-strong-s",
-    6: "heading-strong-xs",
-  } as const;
-
-  const variant = variantMap[level];
-  const asTag = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  const Tag = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
   return (
-    <Flex
-      style={style}
-      onClick={() => copyURL(id)}
+    <div
+      style={{ display: "flex", alignItems: "center", gap: 8, ...style }}
       className={styles.control}
-      vertical="center"
-      gap="4"
     >
-      <Heading className={styles.text} id={id} variant={variant} as={asTag}>
+      <Tag className={styles.text} id={id}>
         {children}
-      </Heading>
+      </Tag>
       <IconButton
         className={styles.visibility}
         size="s"
         icon="openLink"
         variant="ghost"
-        tooltip="Copy"
+        tooltip="Copiar link"
         tooltipPosition="right"
+        aria-label="Copiar link"
+        type="button"
+        onClick={() => copyURL(id)}
       />
-    </Flex>
+    </div>
   );
 };

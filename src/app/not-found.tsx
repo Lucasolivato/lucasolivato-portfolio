@@ -1,15 +1,19 @@
-import { Column, Heading, Text } from "@/once-ui/components";
+import Link from "next/link";
+import styles from "@/components/not-found/NotFound.module.scss";
 
 export default function NotFound() {
   return (
-    <Column as="section" fill center paddingBottom="160">
-      <Text marginBottom="s" variant="display-strong-xl">
-        404
-      </Text>
-      <Heading marginBottom="l" variant="display-default-xs">
+    <section className={styles.page} aria-labelledby="not-found-title">
+      <p className={styles.code}>404</p>
+      <h1 id="not-found-title" className={styles.title}>
         Página não encontrada
-      </Heading>
-      <Text onBackground="neutral-weak">A página que você procura não existe ou foi movida.</Text>
-    </Column>
+      </h1>
+      <p className={styles.description}>
+        A página que você procura não existe ou foi movida.
+      </p>
+      <Link href="/" className={styles.button}>
+        Voltar ao início
+      </Link>
+    </section>
   );
 }
